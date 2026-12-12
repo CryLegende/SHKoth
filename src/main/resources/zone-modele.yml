@@ -1,0 +1,39 @@
+# Zone %id% : un pavé de blocs entiers du monde « monde », entre coin1 et coin2 (bornes comprises).
+# Les coins se posent avec /shkoth pos1 %id% et /shkoth pos2 %id% (sur le bloc où vous êtes).
+# Relu par /shkoth reload. Une partie en cours garde la zone telle qu'elle était à son départ.
+
+# Nom affiché dans les annonces, l'hologramme et les placeholders (codes couleur &).
+nom: '&e%id%'
+
+monde: %monde%
+coin1: ''
+coin2: ''
+
+# Secondes de jeu.
+duree-max: %duree%
+
+# Points qui arrêtent la partie tout de suite, dès qu'un joueur les atteint (-1 : pas de limite).
+points-victoire: %points%
+
+# Joueurs connectés nécessaires au départ planifié (0 : aucun minimum). Un lancement à la main l'ignore.
+minimum-joueurs: %minimum%
+
+# Faux : la zone n'est jamais lancée par le planning (le lancement à la main reste possible).
+actif: true
+
+# Commandes de la console données à la fin d'une partie gagnée, sans « / ». Une ligne sans TOP: est pour le gagnant ;
+# TOP:2:commande est pour le deuxième du classement (en ligne), TOP:3:commande pour le troisième, etc.
+# Variables : %player% (ou %joueur%) = pseudo, %zone% = nom du fichier, %points% = ses points, %rang% = son rang.
+recompenses:
+  - say %player% remporte la zone %zone% !
+
+# Facultatif : lignes de l'hologramme de cette zone à la place de celles de config.yml (mêmes variables).
+# Retirez les « # » pour les utiliser. Sans lignes-repos, lignes-actives sert aussi quand personne ne tient la zone
+# (le capteur y devient « --- ») ; lignes-repos: [] n'affiche rien.
+#hologramme:
+#  lignes-actives:
+#    - '&f-=-=- &e&lKoTH %zone% &f-=-=-'
+#    - '&f%capteur% &7| &f%temps%'
+#  lignes-repos:
+#    - '&f-=-=- &e&lKoTH %zone% &f-=-=-'
+#    - '&7Zone libre &8| &f%temps%'

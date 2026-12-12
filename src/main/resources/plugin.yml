@@ -1,0 +1,77 @@
+name: SHKoth
+version: '${project.version}'
+main: org.Cry_Legende.sHKoth.SHKoth
+api-version: '1.21'
+author: Cry_Legende
+description: "King of the Hill hebdomadaire : des zones à tenir dans l'arène, un planning, des récompenses, des victoires et un classement."
+softdepend:
+  - PlaceholderAPI
+# Chargées par Paper dans le classloader du plugin : le serveur n'embarque que les pilotes MySQL et SQLite.
+libraries:
+  - com.zaxxer:HikariCP:5.1.0
+  - org.mariadb.jdbc:mariadb-java-client:3.4.1
+
+commands:
+  koth:
+    description: Prochaine partie de KoTH, parties en cours et vos victoires.
+    usage: /<command>
+  shkoth:
+    description: Administration du KoTH (zones, parties, rechargement, victoires).
+    usage: /<command> start|stop|stopall|list|tp|create|pos1|pos2|delete|reload|resetwins|info
+
+permissions:
+  shkoth.use:
+    description: Voir les informations du KoTH avec /koth.
+    default: true
+  shkoth.admin:
+    description: Toutes les sous-commandes de /shkoth.
+    default: op
+    children:
+      shkoth.admin.start: true
+      shkoth.admin.stop: true
+      shkoth.admin.stopall: true
+      shkoth.admin.list: true
+      shkoth.admin.tp: true
+      shkoth.admin.create: true
+      shkoth.admin.pos1: true
+      shkoth.admin.pos2: true
+      shkoth.admin.delete: true
+      shkoth.admin.reload: true
+      shkoth.admin.resetwins: true
+      shkoth.admin.info: true
+  shkoth.admin.start:
+    description: Lancer une zone à la main (/shkoth start).
+    default: op
+  shkoth.admin.stop:
+    description: Arrêter une zone sans vainqueur (/shkoth stop).
+    default: op
+  shkoth.admin.stopall:
+    description: Arrêter toutes les parties en cours (/shkoth stopall).
+    default: op
+  shkoth.admin.list:
+    description: Lister les zones et leur état (/shkoth list).
+    default: op
+  shkoth.admin.tp:
+    description: Se téléporter au centre d'une zone (/shkoth tp).
+    default: op
+  shkoth.admin.create:
+    description: Créer une zone (/shkoth create).
+    default: op
+  shkoth.admin.pos1:
+    description: Poser le premier coin d'une zone (/shkoth pos1).
+    default: op
+  shkoth.admin.pos2:
+    description: Poser le second coin d'une zone (/shkoth pos2).
+    default: op
+  shkoth.admin.delete:
+    description: Supprimer une zone (/shkoth delete).
+    default: op
+  shkoth.admin.reload:
+    description: Recharger les fichiers de configuration (/shkoth reload).
+    default: op
+  shkoth.admin.resetwins:
+    description: Effacer les victoires d'un joueur (/shkoth resetwins).
+    default: op
+  shkoth.admin.info:
+    description: Voir l'état du plugin (/shkoth info).
+    default: op

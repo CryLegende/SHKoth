@@ -1,0 +1,143 @@
+# ======================================================================== #
+#                           SHKoth - Messages                              #
+# ======================================================================== #
+#
+# Codes couleur avec '&' (et &#RRGGBB). Variables : indiquées au-dessus de chaque message.
+# Un texte vide n'envoie rien. %prefix% est remplacé par le préfixe ci-dessous. \n fait un retour à la ligne.
+#
+# ======================================================================== #
+
+prefix: '&7&l« &d&lSH &8&l» &7'
+
+# --- Annonces d'une zone (portée : annonces.portee de config.yml) ---
+# %zone% = nom de la zone, %joueur% = le capteur ou le gagnant, %temps% = temps restant, %points% = ses points.
+debut: '%prefix%&fLa zone %zone% &fest ouverte au KoTH !'
+arret: '%prefix%&fLe &cKoTH %zone% &fa été arrêté.'
+capture-debut: '%prefix%&c%joueur% &fcapture la zone %zone% &f! &7(%temps%)'
+capture-statut: '%prefix%&c%joueur% &fcontrôle la zone %zone% &f! &7(%temps%)'
+capture-perdue: ''
+capturee: '%prefix%&c%joueur% &fremporte la zone %zone% &f!'
+temps-ecoule: '%prefix%&fLa zone %zone% &fse termine sans vainqueur.'
+# %joueur% et %points% : le joueur déconnecté qui avait le meilleur score ; la zone revient au meilleur joueur en ligne.
+gagnant-hors-ligne: '%prefix%&c%joueur% &favait le meilleur score (&c%points%&f) mais s''est déconnecté.'
+# Départ planifié d'une zone sans assez de joueurs en ligne. %minimum% = joueurs demandés, %joueurs% = joueurs en ligne.
+pas-assez-de-joueurs: ''
+# Barre d'action d'un joueur qui se tient dans la zone sans pouvoir capturer.
+capture-refusee-mode: '&cVous ne pouvez capturer la zone qu''en survie ou en aventure !'
+capture-refusee-vanish: '&cVous ne pouvez pas capturer la zone en vanish !'
+
+# --- Annonce de début pour tout le serveur (envoyée au départ planifié, cliquable avec annonces.commande-clic) ---
+# %zones% = les zones qui démarrent, %nombre% = leur nombre. Les annonces d'avant le départ sont dans planning.yml.
+serveur-debut: "\n                     &#E23B44&l&nEVENT KoTH EN COURS !&r &#C31432🔥\n\n&fL'évènement &#E23B44&lKoTH&r&f a débuté dans l'arène PvP !\n&fCapturez les zones ouvertes pour gagner des récompenses !\n"
+# Texte au survol d'une annonce ou d'un bouton cliquable. %commande% = la commande lancée.
+survol-clic: '&#E23B44Rejoignez le KoTH (%commande%)'
+
+# --- Record personnel (ligne sous les annonces de fin, pour chaque participant connecté qui a marqué) ---
+# %points% = points de cette partie, %ancien% = ancien record, %record% = record gardé.
+record:
+  battu: '&6&lNouveau record ! &c%points% &7en KoTH, contre &c%ancien% &7avant.'
+  garde: '&7Votre record en KoTH est &c%record%&7.'
+  premier: '&7Votre premier record en KoTH est &c%points%&7.'
+  point-un: '%n% point'
+  point-plusieurs: '%n% points'
+
+# --- Durées : lettres des unités ---
+temps:
+  secondes: s
+  minutes: m
+  heures: h
+  jours: j
+
+# Mot pour « pas de capteur » dans l'hologramme.
+textes:
+  aucun-capteur: '---'
+
+# Jours de la semaine, du lundi au dimanche (prochain_date et /koth).
+jours:
+  - lundi
+  - mardi
+  - mercredi
+  - jeudi
+  - vendredi
+  - samedi
+  - dimanche
+
+# --- Placeholders ---
+placeholders:
+  oui: oui
+  non: non
+  # Valeur quand il n'y a rien à montrer (pas de zone, pas de capteur, pas de classement).
+  aucun: '---'
+  # Pseudo d'un joueur du classement des victoires que le serveur ne connaît pas.
+  inconnu: '?'
+
+# %shkoth_prochain% : %heure% (formatée par temps.format-heure), %jours% = jours avant la partie.
+prochain:
+  en-cours: 'En cours'
+  aujourdhui: 'Aujourd''hui à %heure%'
+  demain: 'Demain à %heure%'
+  dans-jours: 'Dans %jours% jours'
+  aucune: 'Aucune partie prévue'
+# %shkoth_prochain_date% et /koth : %jour% (liste jours ci-dessus), %heure% (temps.format-heure-date).
+prochain-date: '%jour% %heure%'
+
+# --- /koth ---
+koth:
+  entete: '&8&l« &c&lKoTH &8&l»'
+  # %date% = jour et heure, %delai% = temps avant la partie.
+  prochaine: ' &7Prochaine partie : &f%date% &7(dans &f%delai%&7)'
+  aucune-prevue: ' &7Aucune partie prévue.'
+  en-cours: ' &7Parties en cours :'
+  # %zone%, %joueur% = le capteur, %temps% = temps restant.
+  partie: '  &8• &f%zone% &8| &7capteur &f%joueur% &8| &f%temps%'
+  aucune-en-cours: ' &7Aucune partie en cours.'
+  # Bouton cliquable sous les parties en cours (annonces.commande-clic de config.yml ; vide : pas de bouton).
+  bouton: ' &a&l[Rejoindre l''arène]'
+  # %victoires% = total, %mois% = ce mois-ci.
+  victoires: ' &7Vos victoires : &f%victoires% &7(&f%mois% &7ce mois-ci)'
+
+# --- /shkoth ---
+admin:
+  pas-de-permission: '&7&l« &c&lSH &8&l» &7Vous n''avez pas la &cpermission &7d''utiliser cette commande.'
+  # %sous-commandes% = celles que vous pouvez utiliser, séparées par « | ».
+  usage: '&7&l« &e&lSH &8&l» &7Usage : &e/shkoth %sous-commandes%&7.'
+  usage-zone: '&7&l« &e&lSH &8&l» &7Usage : &e/shkoth %sous-commande% <zone>&7.'
+  usage-joueur: '&7&l« &e&lSH &8&l» &7Usage : &e/shkoth %sous-commande% <joueur>&7.'
+  joueur-requis: '&7&l« &c&lSH &8&l» &7Cette commande est uniquement utilisable par un &cjoueur&7.'
+  zone-inconnue: '&7&l« &c&lSH &8&l» &7La zone &c%zone% &7n''existe pas. Voyez &e/shkoth list&7.'
+  joueur-inconnu: '&7&l« &c&lSH &8&l» &7Le joueur &c%joueur% &7est inconnu du serveur.'
+  nom-invalide: '&7&l« &c&lSH &8&l» &7Le nom &c%zone% &7ne peut avoir que des lettres, chiffres, _ et -.'
+  demarree: '&7&l« &a&lSH &8&l» &7La zone &a%zone% &7est lancée.'
+  deja-en-cours: '&7&l« &c&lSH &8&l» &7La zone &c%zone% &7est déjà en cours.'
+  zone-incomplete: '&7&l« &c&lSH &8&l» &7La zone &c%zone% &7n''a pas ses deux coins (&e/shkoth pos1&7 et &e/shkoth pos2&7).'
+  monde-absent: '&7&l« &c&lSH &8&l» &7Le monde &c%monde% &7n''est pas chargé.'
+  arretee: '&7&l« &a&lSH &8&l» &7La zone &a%zone% &7est arrêtée.'
+  pas-en-cours: '&7&l« &c&lSH &8&l» &7La zone &c%zone% &7n''est pas en cours.'
+  tout-arrete: '&7&l« &a&lSH &8&l» &a%nombre% &7partie(s) arrêtée(s).'
+  teleporte: '&7&l« &a&lSH &8&l» &7Vous êtes au centre de la zone &a%zone%&7.'
+  creee: '&7&l« &a&lSH &8&l» &7Zone &a%zone% &7créée dans le monde &a%monde%&7. Posez ses coins avec &e/shkoth pos1 %zone% &7et &e/shkoth pos2 %zone%&7.'
+  zone-existe: '&7&l« &c&lSH &8&l» &7La zone &c%zone% &7existe déjà.'
+  coin-pose: '&7&l« &a&lSH &8&l» &7Coin &a%numero% &7de &a%zone% &7posé en &a%position%&7.'
+  zone-complete: '&7&l« &a&lSH &8&l» &7La zone &a%zone% &7a ses deux coins : &e/shkoth start %zone% &7la lance.'
+  suppression-en-cours: '&7&l« &c&lSH &8&l» &7La zone &c%zone% &7est en cours : arrêtez-la d''abord (&e/shkoth stop %zone%&7).'
+  suppression-confirmer: '&7&l« &6&lSH &8&l» &7Supprimer la zone &6%zone% &7? Retapez la commande dans les &6%secondes% &7secondes pour confirmer.'
+  supprimee: '&7&l« &a&lSH &8&l» &7Zone &a%zone% &7supprimée.'
+  ecriture-impossible: '&7&l« &c&lSH &8&l» &7Écriture impossible : &c%erreur%&7.'
+  # %nombre% = lignes effacées.
+  victoires-effacees: '&7&l« &a&lSH &8&l» &7Victoires de &a%joueur% &7effacées (&a%nombre%&7).'
+  base-injoignable: '&7&l« &c&lSH &8&l» &7La base de données ne répond pas : rien n''a été effacé.'
+  recharge: '&7&l« &a&lSH &8&l» &7Configuration &arechargée&7. Les parties en cours gardent leur zone.'
+  # %fichier% = le fichier invalide, %erreur% = sa première erreur.
+  recharge-refuse: '&7&l« &c&lSH &8&l» &7Rechargement &cannulé&7 : &c%fichier% &7est invalide (&c%erreur%&7). L''ancienne configuration reste active.'
+  liste-entete: '&7&l« &e&lSH &8&l» &7Zones (&e%nombre%&7) :'
+  # %id%, %zone% = nom affiché, %monde%, %minimum% = joueurs demandés, %etat% = un des quatre états ci-dessous.
+  liste-zone: '&8• &e%id% &7(%zone%&7) &8| &7monde &f%monde% &8| &7minimum &f%minimum% &8| &f%etat%'
+  etat-en-cours: '&aen cours'
+  etat-prete: '&7prête'
+  etat-inactive: '&6inactive'
+  etat-incomplete: '&ccoins manquants'
+  info-entete: '&7&l« &e&lSH &8&l» &7État du KoTH :'
+  info-zones: '&8• &7Zones : &e%nombre% &7(&e%actives% &7actives)'
+  info-parties: '&8• &7Parties en cours : &e%nombre%'
+  info-prochaine: '&8• &7Prochain départ : &e%date% &7(paliers : &e%paliers%&7)'
+  info-victoires: '&8• &7Joueurs avec des victoires en mémoire : &e%joueurs%'

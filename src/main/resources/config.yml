@@ -1,0 +1,235 @@
+# ======================================================================== #
+#                          SHKoth - Configuration                          #
+# ======================================================================== #
+#
+# Plugin : King of the Hill hebdomadaire. Des zones (des pavés de blocs) sont ouvertes selon un planning ; pendant
+# une partie, le premier joueur valide dans la zone en devient le capteur et gagne 1 point par seconde tant qu'il la
+# tient. Les autres joueurs présents ne marquent rien : il faut le sortir. À la fin du temps, le meilleur score parmi
+# les joueurs en ligne remporte la zone : annonce, récompenses (commandes de la console), victoire en base de données
+# et ligne de record personnel. Le capteur brille (surbrillance) et un hologramme au-dessus de la zone indique le
+# capteur et le temps restant. Le plugin ne dessine pas de tableau latéral : les placeholders ci-dessous servent à
+# celui de TAB (ou autre).
+#
+# Fichiers du dossier du plugin :
+#   config.yml    Ce fichier : réglages généraux.
+#   messages.yml  Tous les textes (annonces, /koth, administration, placeholders).
+#   planning.yml  Les paliers : horaires cron, zones, annonces avant un départ.
+#   zones/<id>.yml  Une zone par fichier : coins, durée, minimum de joueurs, récompenses, hologramme.
+#   reprise.csv   Facultatif : victoires déjà gagnées à reprendre une seule fois (voir « Données »).
+#
+# Qui peut capturer : un joueur en ligne, vivant, en survie ou en aventure, qui n'est pas en vanish (métadonnée
+# « vanished » de PremiumVanish, SuperVanish ou Essentials). Le capteur qui sort de la zone, meurt, se déconnecte,
+# passe en créatif, en spectateur ou en vanish perd la capture ; le premier joueur valide de la zone la reprend.
+#
+# Fin de partie : à la fin du temps, ou dès qu'un joueur atteint points-victoire (fichier de la zone). Le gagnant est
+# le meilleur score parmi les joueurs EN LIGNE ; un joueur déconnecté mieux classé est nommé (message
+# gagnant-hors-ligne) puis sauté. À égalité de points, celui qui a atteint le score le premier gagne. Aucun score :
+# « temps écoulé », rien n'est donné.
+#
+# Commandes :
+#   /koth                          Prochaine partie (jour, heure, compte à rebours), parties en cours (zone, capteur,
+#                                  temps restant, bouton pour rejoindre) et vos victoires.
+#   /shkoth start <zone>           Lance une zone à la main (sans minimum de joueurs ; zone active ou non).
+#   /shkoth stop <zone>            Arrête une zone sans vainqueur.
+#   /shkoth stopall                Arrête toutes les parties en cours.
+#   /shkoth list                   Zones, monde, minimum de joueurs et état.
+#   /shkoth tp <zone>              Vous téléporte au centre de la zone (joueur).
+#   /shkoth create <zone>          Crée le fichier d'une zone dans votre monde (ou celui de zones.defauts), sans coins.
+#   /shkoth pos1 <zone>            Pose le coin 1 de la zone sur le bloc où vous êtes (joueur).
+#   /shkoth pos2 <zone>            Pose le coin 2 de la zone sur le bloc où vous êtes (joueur).
+#   /shkoth delete <zone>          Supprime le fichier d'une zone ; à retaper dans les secondes qui suivent pour confirmer.
+#   /shkoth reload                 Relit config.yml, messages.yml, planning.yml et zones/. Un fichier invalide ne change
+#                                  rien : le message donne le fichier et l'erreur. Les parties en cours continuent avec la
+#                                  zone telle qu'elle était à leur départ. base-de-donnees et
+#                                  classement.rafraichissement-secondes demandent un redémarrage ; partie.intervalle-ticks
+#                                  s'applique à la prochaine partie lancée quand aucune ne tourne.
+#   /shkoth resetwins <joueur>     Efface les victoires d'un joueur (pseudo connu du serveur, ou UUID).
+#   /shkoth info                   État du plugin : zones, parties, prochain départ, victoires en mémoire.
+# Toutes marchent depuis la console sauf tp, pos1 et pos2. Sans argument, /shkoth rappelle celles que vous pouvez utiliser.
+#
+# Permissions :
+#   shkoth.use                  /koth (tout le monde par défaut)
+#   shkoth.admin                Toute l'administration (op par défaut), parent des suivantes
+#   shkoth.admin.start          /shkoth start
+#   shkoth.admin.stop           /shkoth stop
+#   shkoth.admin.stopall        /shkoth stopall
+#   shkoth.admin.list           /shkoth list
+#   shkoth.admin.tp             /shkoth tp
+#   shkoth.admin.create         /shkoth create
+#   shkoth.admin.pos1           /shkoth pos1
+#   shkoth.admin.pos2           /shkoth pos2
+#   shkoth.admin.delete         /shkoth delete
+#   shkoth.admin.reload         /shkoth reload
+#   shkoth.admin.resetwins      /shkoth resetwins
+#   shkoth.admin.info           /shkoth info
+#
+# Placeholders (PlaceholderAPI, préfixe %shkoth_) : lisent la mémoire seulement, jamais la base ni le monde.
+#   Globaux
+#     actif                      oui / non : une partie tourne.
+#     actifs                     Nombre de parties en cours.
+#     zones_actives              Noms des zones en cours.
+#     prochain                   La prochaine partie en une phrase : « Dans 3 jours », « Demain à 20h00 »,
+#                                « Aujourd'hui à 20h00 », « En cours » (textes : prochain.* de messages.yml).
+#     prochain_delai             Temps avant la prochaine partie : « 2j 3h », « 12m ».
+#     prochain_date              Jour et heure de la prochaine partie : « dimanche 20:00 ».
+#   Par joueur (la zone en cours la plus proche de lui, dans son monde)
+#     proche                     oui / non : il est à moins de placeholders.distance-proche blocs de la zone.
+#     zone                       Nom de la zone.
+#     capteur                    Pseudo du capteur (--- s'il n'y en a pas).
+#     temps                      Temps restant de la partie.
+#     score                      Ses points dans cette partie.
+#     rang                       Son rang dans cette partie (--- s'il n'a pas marqué).
+#     partie_top_<n>_nom         Pseudo du n-ième de cette partie (n de 1 à 10 ; --- s'il n'y en a pas).
+#     partie_top_<n>_points      Ses points (0 s'il n'y en a pas).
+#   Victoires (valables aussi pour un joueur hors ligne, lues en mémoire)
+#     victoires                  Total de zones remportées.
+#     victoires_mois             Depuis le début du mois.
+#     victoires_semaine          Depuis lundi 00:00.
+#     top_<n>_nom                Pseudo du n-ième du classement des victoires (n de 1 à 10).
+#     top_<n>_victoires          Son nombre de victoires.
+#   Le classement des victoires est recalculé hors du fil principal toutes les classement.rafraichissement-secondes.
+#
+# Tableau latéral : le plugin n'en dessine pas. Dans le tableau de TAB, une condition %shkoth_proche%=oui affiche le
+# tableau du KoTH aux joueurs proches de la zone, avec zone, temps, capteur, score et partie_top_<n>.
+#
+# Données : la table MariaDB (base-de-donnees.table) garde une ligne par zone remportée : uuid, zone, horodatage en
+# millisecondes. Les victoires sont lues en mémoire au démarrage puis toutes les classement.rafraichissement-secondes,
+# et chaque victoire s'y ajoute tout de suite. Si la base ne répond pas, les victoires restent en mémoire et sont
+# écrites dès qu'elle répond. Reprise : quand la table est vide et que reprise.csv existe dans le dossier du plugin
+# (une victoire par ligne, uuid;horodatage_en_millisecondes, la zone peut suivre en troisième colonne), il est importé
+# puis renommé en reprise.csv.importe.
+#
+# Plusieurs serveurs de jeu : à poser sur celui qui héberge le monde des zones. Le plugin ne partage rien avec les autres.
+#
+# ======================================================================== #
+
+# Base de données MariaDB (demande un redémarrage).
+base-de-donnees:
+  hote: localhost
+  port: 3306
+  base: Opale
+  utilisateur: Serveur
+  mot-de-passe: ''
+  # Nom de la table des victoires (lettres, chiffres et _).
+  table: shkoth_victoires
+  connexions: 2
+
+# Le planning (planning.yml).
+planning:
+  # Fuseau des horaires cron et des heures affichées.
+  fuseau: Europe/Paris
+  # Ticks entre deux vérifications de l'heure (20 ticks = 1 seconde).
+  verification-ticks: 20
+  # Un départ ou une annonce en retard de plus de N secondes (serveur figé, plugin chargé trop tard) est sauté.
+  retard-max-secondes: 60
+
+# Une partie.
+partie:
+  # Ticks entre deux points du capteur (20 ticks = 1 seconde). Le minuteur ne tourne que pendant une partie.
+  intervalle-ticks: 20
+  # Points gagnés par le capteur à chaque intervalle.
+  points-par-intervalle: 1
+
+# Le capteur brille (effet de surbrillance) tant qu'il tient la zone. Renouvelé à chaque intervalle, retiré à la perte.
+surbrillance:
+  actif: true
+  # Durée de l'effet à chaque renouvellement, en ticks (un peu plus que partie.intervalle-ticks).
+  duree-ticks: 30
+
+# Hologramme au-dessus du centre de la zone, posé au début de la partie et retiré à sa fin (jamais enregistré dans le monde).
+# Variables des lignes : %zone% (nom), %capteur%, %temps% (temps restant), %points% (ceux du capteur).
+hologramme:
+  actif: true
+  # Décalage depuis le centre de la zone, en blocs.
+  decalage:
+    x: 0
+    y: 1.05
+    z: 0
+  # Couleur de fond, AARRGGBB en hexadécimal (00000000 : transparent).
+  fond: 00000000
+  ombre: true
+  # Visible à travers les blocs.
+  traverse-les-blocs: false
+  # left, right ou center.
+  alignement: center
+  # fixed, vertical, horizontal ou center : comment le texte se tourne vers le joueur.
+  orientation: vertical
+  # Distance de vue (1.0 = distance normale d'une entité d'affichage).
+  distance-vue: 1.0
+  # Lignes quand un joueur tient la zone. Chaque zone peut avoir les siennes (hologramme.lignes-actives dans son fichier).
+  lignes-actives:
+    - '&f-=-=- &c&lKoTH %zone% &f-=-=-'
+    - '&f%capteur% &7| &f%temps%'
+  # Lignes quand personne ne la tient. Une zone qui a ses lignes-actives mais pas de lignes-repos garde les siennes (le
+  # capteur y est remplacé par textes.aucun-capteur de messages.yml). Une liste vide (lignes-repos: []) n'affiche rien.
+  lignes-repos:
+    - '&f-=-=- &c&lKoTH %zone% &f-=-=-'
+    - '&7Zone libre &8| &f%temps%'
+
+# Les annonces d'une zone (début, capture, victoire…) : textes dans messages.yml, un texte vide n'envoie rien.
+# Les annonces envoyées à tout le serveur avant et au début d'un départ sont dans planning.yml et messages.yml.
+annonces:
+  # Qui reçoit les annonces d'une zone : monde (le monde de la zone), serveur (tout le monde) ou rayon (le monde de la
+  # zone, à moins de « rayon » blocs de son centre).
+  portee: monde
+  rayon: 100
+  # Annonce « capture-statut » toutes les N secondes tant que la zone est tenue (-1 : jamais).
+  statut-secondes: -1
+  # Commande lancée par le clic sur l'annonce de début pour tout le serveur et sur le bouton de /koth, sans « / »
+  # (vide : pas de clic).
+  commande-clic: ''
+
+# Sons (vide ou none : aucun). debut : à l'auditoire de la zone ; capture : au nouveau capteur ; victoire : à l'auditoire.
+sons:
+  debut:
+    sound: BLOCK_BEACON_ACTIVATE
+    volume: 0.6
+    pitch: 1.2
+  capture:
+    sound: ENTITY_EXPERIENCE_ORB_PICKUP
+    volume: 0.5
+    pitch: 1.0
+  victoire:
+    sound: UI_TOAST_CHALLENGE_COMPLETE
+    volume: 0.8
+    pitch: 1.0
+
+# Durées et heures affichées (les lettres des unités sont dans messages.yml, clé temps).
+temps:
+  # horloge : 10:00 | court : 10m (la plus grande unité) | texte : 10m 00s
+  format: texte
+  # Heure dans les phrases « Demain à 20h00 » (motif Java : HH heures, mm minutes ; 'h' entre apostrophes = la lettre).
+  format-heure: "HH'h'mm"
+  # Heure de prochain_date : « dimanche 20:00 ».
+  format-heure-date: 'HH:mm'
+
+placeholders:
+  # %shkoth_proche% vaut oui à moins de N blocs de la zone.
+  distance-proche: 40
+
+classement:
+  # Relecture de la base et recalcul du classement des victoires, hors du fil principal (secondes, 10 au moins).
+  rafraichissement-secondes: 180
+
+# Record personnel : à la fin d'une partie gagnée, chaque participant connecté qui a marqué lit une ligne (record battu,
+# record gardé ou premier record). Un seul record par joueur, tous les KoTH confondus, dans ses données (shkoth:record).
+record:
+  actif: true
+  # Ticks entre les annonces de fin et la ligne de record.
+  delai-ticks: 2
+  # Ancienne clé de données du record, recopiée dans shkoth:record à la connexion du joueur (par exemple
+  # 'plugin:cle' ; vide : pas de conversion).
+  ancienne-cle: ''
+
+zones:
+  # Valeurs d'une zone dont le fichier ne les donne pas, et monde proposé par /shkoth create depuis la console.
+  defauts:
+    monde: world
+    # Secondes de jeu.
+    duree-max: 600
+    # Points qui arrêtent la partie tout de suite (-1 : pas de limite).
+    points-victoire: -1
+    # Joueurs connectés nécessaires au départ planifié (0 : aucun minimum).
+    minimum-joueurs: 0
+  # Secondes pendant lesquelles /shkoth delete attend d'être retapé.
+  confirmation-suppression-secondes: 15

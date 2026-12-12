@@ -1,0 +1,48 @@
+# ======================================================================== #
+#                           SHKoth - Planning                              #
+# ======================================================================== #
+#
+# Les départs automatiques. Un palier a ses horaires, ses zones et, au choix, une zone tirée au sort parmi ses zones ou
+# toutes ses zones. Ce fichier est relu par /shkoth reload.
+#
+# Horaires : cron à cinq champs, dans le fuseau de config.yml (planning.fuseau).
+#   minute heure jour-du-mois mois jour-de-la-semaine
+#   *  tous · 5 une valeur · 1-5 une plage · */15 un pas · 1,15 une liste · jours : 0 ou 7 = dimanche, 1 = lundi
+#   0 20 * * 0     chaque dimanche à 20:00
+#   30 18 * * 5,6  vendredi et samedi à 18:30
+#   0 12 1 * *     le premier de chaque mois à midi
+# Quand le jour du mois et le jour de la semaine sont tous deux précisés, il suffit que l'un des deux corresponde.
+#
+# Un départ : pour chaque zone du palier, lancée seulement si elle est active (actif dans son fichier), complète, libre,
+# dans un monde chargé, et si assez de joueurs sont connectés (minimum-joueurs dans son fichier). Une zone sans assez de
+# joueurs n'empêche pas les autres de partir. Avec aleatoire: true, une seule zone est tirée au sort parmi celles qui
+# peuvent partir. Les paliers qui partent à la même minute envoient une seule annonce de début à tout le serveur
+# (serveur-debut de messages.yml, cliquable avec annonces.commande-clic de config.yml).
+#
+# annonces-avant : des messages envoyés à TOUS les joueurs connectés quelques secondes avant un départ, seulement si une
+# zone va vraiment partir (mêmes règles que le départ, minimum de joueurs compris, contrôlé au moment de l'envoi).
+# Un message vide n'est pas envoyé. Variables : %prefix% (messages.yml), %zones% (les zones qui partiraient), %temps%
+# (le délai, mis en forme par temps.format), %secondes%. Une liste placée dans un palier ne concerne que lui ; celle du
+# haut du fichier concerne tous les paliers (une seule annonce même si plusieurs paliers partent ensemble).
+#
+# actif: false met un palier de côté sans l'effacer.
+#
+# ======================================================================== #
+
+# Annonces avant un départ, pour tous les paliers.
+annonces-avant:
+  - secondes-avant: 300
+    message: '%prefix%&fUn évènement KoTH commencera dans 5 minutes !'
+  - secondes-avant: 60
+    message: '%prefix%&fUn évènement KoTH commencera dans 1 minute !'
+
+paliers:
+  exemple:
+    # Palier mis de côté : passez actif à true une fois les zones d'exemple réglées.
+    actif: false
+    horaires:
+      - '0 20 * * 0'
+    aleatoire: true
+    zones:
+      - Exemple_Nord
+      - Exemple_Sud
