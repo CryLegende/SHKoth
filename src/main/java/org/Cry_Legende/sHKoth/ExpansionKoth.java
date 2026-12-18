@@ -12,7 +12,7 @@ import java.util.Locale;
 import java.util.UUID;
 
 /**
- * Les placeholders {@code %shkoth_…%}. Appelés depuis n'importe quel fil (TAB, ajLeaderboards, hologrammes) : ils ne
+ * Les placeholders {@code %shkoth_…%}. Appelés depuis n'importe quel fil (TAB, SHTops, hologrammes) : ils ne
  * lisent que des instantanés et des valeurs en mémoire, jamais la base ni le monde.
  */
 final class ExpansionKoth extends PlaceholderExpansion {

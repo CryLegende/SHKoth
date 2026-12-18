@@ -34,7 +34,7 @@ Des **annonces avant le départ** (`annonces-avant`, au sommet du fichier pour t
 
 ## Placeholders
 
-PlaceholderAPI, préfixe `%shkoth_`. Ils lisent des instantanés en mémoire : jamais de requête, utilisables depuis TAB ou ajLeaderboards, y compris les victoires d'un joueur hors ligne.
+PlaceholderAPI, préfixe `%shkoth_`. Ils lisent des instantanés en mémoire : jamais de requête, utilisables depuis TAB ou SHTops, y compris les victoires d'un joueur hors ligne.
 
 | Placeholder | Valeur |
 |---|---|
