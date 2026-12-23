@@ -173,7 +173,7 @@ faisceau:
   bloc-libre: white_stained_glass
   bloc-tenu: red_stained_glass
   # Épaisseur et hauteur, en blocs
-  largeur: 0.3
+  largeur: 1.0
   hauteur: 60
   # Hauteur du pied de la colonne au-dessus du centre de la zone : au-dessus des têtes, elle ne gêne pas le combat
   depart: 1.5
