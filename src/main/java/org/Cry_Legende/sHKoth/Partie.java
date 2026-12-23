@@ -4,18 +4,14 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
-import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.metadata.MetadataValue;
-import org.bukkit.persistence.PersistentDataContainer;
-import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -50,6 +46,7 @@ final class Partie {
     private long dernierStatut;
     private TextDisplay hologramme;
     private String texteHologramme = "";
+    private Faisceau faisceau;
     private volatile Vue vue;
 
     Partie(SHKoth plugin, Zone zone) {
@@ -101,6 +98,7 @@ final class Partie {
 
     void demarrer() {
         creerHologramme();
+        creerFaisceau();
         majVue();
         plugin.diffusion().zone(zone, "debut", "%zone%", zone.nom(), "%temps%", temps(zone.dureeMax()));
         plugin.diffusion().son(zone, plugin.reglages().sonDebut);
@@ -157,6 +155,7 @@ final class Partie {
             return SHKothFinEvent.Raison.TEMPS;
         }
         majHologramme();
+        majFaisceau(joueurs);
         majVue();
         return null;
     }
@@ -284,6 +283,35 @@ final class Partie {
         }
     }
 
+    // ------------------------------------------------------------------ colonne de lumière
+
+    private void creerFaisceau() {
+        Reglages r = plugin.reglages();
+        World monde = Bukkit.getWorld(zone.monde());
+        if (!r.faisceau || plugin.pont() == null || monde == null) {
+            return;
+        }
+        try {
+            faisceau = new Faisceau(plugin.pont(), monde, zone.centreX(), zone.centreY() + r.faisceauDepart, zone.centreZ(), r);
+            faisceau.majoration(monde.getPlayers(), false);
+        } catch (RuntimeException e) {
+            plugin.getLogger().log(Level.WARNING, "Colonne de " + zone.id() + " non montrée", e);
+            faisceau = null;
+        }
+    }
+
+    private void majFaisceau(List<Player> joueurs) {
+        if (faisceau != null) {
+            faisceau.majoration(joueurs, capteurId != null);
+        }
+    }
+
+    void oublier(UUID joueur) {
+        if (faisceau != null) {
+            faisceau.oublier(joueur);
+        }
+    }
+
     // ------------------------------------------------------------------ instantané
 
     private void majVue() {
@@ -301,7 +329,7 @@ final class Partie {
 
     // ------------------------------------------------------------------ fin
 
-    /** Retire ce que la partie avait posé : surbrillance du capteur et hologramme. */
+    /** Retire ce que la partie avait posé : surbrillance du capteur, hologramme et colonne. */
     void nettoyer() {
         if (capteurId != null) {
             Player p = Bukkit.getPlayer(capteurId);
@@ -313,15 +341,18 @@ final class Partie {
             hologramme.remove();
             hologramme = null;
         }
+        if (faisceau != null) {
+            faisceau.retirer();
+            faisceau = null;
+        }
     }
 
     /**
-     * Termine la partie : annonces, victoire en base, récompenses, ligne de record, évènement. Le gagnant est le meilleur
-     * joueur en ligne ; un déconnecté mieux classé est nommé puis sauté.
+     * Termine la partie : victoire en base, récompenses, évènement. La zone rejoint le bilan, annoncé quand la dernière
+     * se ferme. Le gagnant est le meilleur joueur en ligne ; un déconnecté mieux classé est sauté.
      */
     void terminer(SHKothFinEvent.Raison raison) {
         nettoyer();
-        Diffusion d = plugin.diffusion();
         Scores.Fin fin = scores.resoudre(id -> {
             Player p = Bukkit.getPlayer(id);
             return p != null && p.isOnline();
@@ -329,28 +360,22 @@ final class Partie {
         Map<UUID, Integer> parJoueur = scores.parJoueur();
 
         if (raison == SHKothFinEvent.Raison.ARRET) {
-            d.zone(zone, "arret", "%zone%", zone.nom());
+            plugin.diffusion().zone(zone, "arret", "%zone%", zone.nom());
             plugin.getLogger().info("KoTH " + zone.id() + " arrêté à la main.");
             Bukkit.getPluginManager().callEvent(new SHKothFinEvent(zone, raison, null, parJoueur));
             return;
         }
 
-        for (Scores.Entree saute : fin.sautes()) {
-            d.zone(zone, "gagnant-hors-ligne", "%zone%", zone.nom(), "%joueur%", saute.nom(), "%points%", String.valueOf(saute.points()));
-        }
         Player gagnant = null;
         if (fin.gagnant() == null) {
-            d.zone(zone, "temps-ecoule", "%zone%", zone.nom());
             plugin.getLogger().info("KoTH " + zone.id() + " terminé sans vainqueur.");
         } else {
             gagnant = Bukkit.getPlayer(fin.gagnant().id());
-            d.zone(zone, "capturee", "%zone%", zone.nom(), "%joueur%", fin.gagnant().nom(), "%points%", String.valueOf(fin.gagnant().points()));
-            d.son(zone, plugin.reglages().sonVictoire);
             plugin.getLogger().info("KoTH " + zone.id() + " remporté par " + fin.gagnant().nom() + " (" + fin.gagnant().points() + " points).");
             plugin.victoires().enregistrer(fin.gagnant().id(), zone.id(), System.currentTimeMillis());
             donnerLesRecompenses(fin.classementEnLigne());
-            annoncerLesRecords(fin.classementEnLigne());
         }
+        plugin.parties().bilan().ajouter(zone, fin.gagnant(), fin.classementEnLigne());
         Bukkit.getPluginManager().callEvent(new SHKothFinEvent(zone, raison, gagnant, parJoueur));
     }
 
@@ -369,42 +394,5 @@ final class Partie {
                 plugin.getLogger().log(Level.WARNING, "Récompense de " + zone.id() + " en erreur : " + commande, ex);
             }
         }
-    }
-
-    /** La ligne de record de chaque participant encore connecté, quelques ticks après les annonces. */
-    private void annoncerLesRecords(List<Scores.Entree> enLigne) {
-        Reglages r = plugin.reglages();
-        if (!r.recordActif || enLigne.isEmpty()) {
-            return;
-        }
-        List<Scores.Entree> participants = new ArrayList<>(enLigne);
-        Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            for (Scores.Entree e : participants) {
-                Player p = Bukkit.getPlayer(e.id());
-                if (p != null) {
-                    ligneDeRecord(p, e.points());
-                }
-            }
-        }, r.recordDelaiTicks);
-    }
-
-    private void ligneDeRecord(Player p, int score) {
-        Messages m = plugin.messages();
-        PersistentDataContainer donnees = p.getPersistentDataContainer();
-        NamespacedKey cle = plugin.cleRecord();
-        Integer ancien = donnees.get(cle, PersistentDataType.INTEGER);
-        RecordPerso.Resultat resultat = RecordPerso.decider(ancien, score);
-        if (resultat.genre() != RecordPerso.Genre.GARDE) {
-            donnees.set(cle, PersistentDataType.INTEGER, resultat.record());
-        }
-        switch (resultat.genre()) {
-            case PREMIER -> m.envoyer(p, "record.premier", "%points%", points(score));
-            case BATTU -> m.envoyer(p, "record.battu", "%points%", points(score), "%ancien%", String.valueOf(ancien));
-            case GARDE -> m.envoyer(p, "record.garde", "%record%", points(ancien));
-        }
-    }
-
-    private String points(int n) {
-        return plugin.messages().texte(n == 1 ? "record.point-un" : "record.point-plusieurs", "%n%", String.valueOf(n));
     }
 }

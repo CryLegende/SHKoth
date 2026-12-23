@@ -1,6 +1,7 @@
 package org.Cry_Legende.sHKoth;
 
 import org.bukkit.Color;
+import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.TextDisplay;
@@ -39,6 +40,14 @@ final class Reglages {
     float hologrammeVue;
     List<String> lignesActives;
     List<String> lignesRepos;
+
+    boolean faisceau;
+    Material faisceauLibre;
+    Material faisceauTenu;
+    float faisceauLargeur;
+    float faisceauHauteur;
+    double faisceauDepart;
+    double faisceauDistance;
 
     Portee portee;
     double rayon;
@@ -96,6 +105,14 @@ final class Reglages {
         r.lignesActives = c.getStringList("hologramme.lignes-actives");
         r.lignesRepos = c.getStringList("hologramme.lignes-repos");
 
+        r.faisceau = c.getBoolean("faisceau.actif", true);
+        r.faisceauLibre = bloc(c.getString("faisceau.bloc-libre"), Material.WHITE_STAINED_GLASS, "faisceau.bloc-libre", log);
+        r.faisceauTenu = bloc(c.getString("faisceau.bloc-tenu"), Material.RED_STAINED_GLASS, "faisceau.bloc-tenu", log);
+        r.faisceauLargeur = (float) Math.max(0.05, c.getDouble("faisceau.largeur", 0.3));
+        r.faisceauHauteur = (float) Math.max(1, c.getDouble("faisceau.hauteur", 60));
+        r.faisceauDepart = c.getDouble("faisceau.depart", 1.5);
+        r.faisceauDistance = Math.max(16, c.getDouble("faisceau.distance", 160));
+
         r.portee = enumerer(Portee.class, c.getString("annonces.portee"), Portee.MONDE, "annonces.portee", log);
         r.rayon = Math.max(1, c.getDouble("annonces.rayon", 100));
         r.statutSecondes = c.getInt("annonces.statut-secondes", -1);
@@ -124,6 +141,17 @@ final class Reglages {
             r.zonesDefauts = new org.bukkit.configuration.MemoryConfiguration();
         }
         return r;
+    }
+
+    private static Material bloc(String texte, Material defaut, String option, Logger log) {
+        Material m = texte == null ? null : Material.matchMaterial(texte.strip());
+        if (m != null && m.isBlock()) {
+            return m;
+        }
+        if (texte != null) {
+            log.warning("config.yml " + option + " : bloc « " + texte + " » inconnu, " + defaut.name().toLowerCase(Locale.ROOT) + " utilisé.");
+        }
+        return defaut;
     }
 
     private static Color couleur(String texte, Logger log) {

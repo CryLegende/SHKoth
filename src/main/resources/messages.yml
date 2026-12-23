@@ -16,15 +16,23 @@ arret: '%prefix%&fLe &cKoTH %zone% &fa été arrêté.'
 capture-debut: '%prefix%&c%joueur% &fcapture la zone %zone% &f! &7(%temps%)'
 capture-statut: '%prefix%&c%joueur% &fcontrôle la zone %zone% &f! &7(%temps%)'
 capture-perdue: ''
-capturee: '%prefix%&c%joueur% &fremporte la zone %zone% &f!'
-temps-ecoule: '%prefix%&fLa zone %zone% &fse termine sans vainqueur.'
-# %joueur% et %points% : le joueur déconnecté qui avait le meilleur score ; la zone revient au meilleur joueur en ligne.
-gagnant-hors-ligne: '%prefix%&c%joueur% &favait le meilleur score (&c%points%&f) mais s''est déconnecté.'
 # Départ planifié d'une zone sans assez de joueurs en ligne. %minimum% = joueurs demandés, %joueurs% = joueurs en ligne.
 pas-assez-de-joueurs: ''
 # Barre d'action d'un joueur qui se tient dans la zone sans pouvoir capturer.
 capture-refusee-mode: '&cVous ne pouvez capturer la zone qu''en survie ou en aventure !'
 capture-refusee-vanish: '&cVous ne pouvez pas capturer la zone en vanish !'
+
+# --- Tableau des vainqueurs, envoyé à tout le serveur quand la dernière zone ouverte se ferme ---
+tableau:
+  entete: '&7&l« &d&lSH &8&l» &dKoTH terminé &8• &7les vainqueurs'
+  # Une ligne par zone gagnée. %zone%, %joueur%, %points% = « 312 points » (record.point-plusieurs).
+  zone: ' &8• %zone% &8: &f%joueur% &8(&7%points%&8)'
+  # Les zones que personne n'a prises, réunies : %zones% = leurs noms, %nombre% = leur nombre (au-delà de trois).
+  sans-vainqueur: ' &8• &7Sans vainqueur : %zones%'
+  sans-vainqueur-nombre: ' &8• &7Sans vainqueur : &f%nombre% zones'
+  separateur: '&7, '
+  # Aucune zone gagnée
+  aucun: ' &8• &7Personne n''a pris de zone cette fois.'
 
 # --- Annonce de début pour tout le serveur (envoyée au départ planifié, cliquable avec annonces.commande-clic) ---
 # %zones% = les zones qui démarrent, %nombre% = leur nombre. Les annonces d'avant le départ sont dans planning.yml.

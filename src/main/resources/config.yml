@@ -166,6 +166,20 @@ hologramme:
     - '&f-=-=- &c&lKoTH %zone% &f-=-=-'
     - '&7Zone libre &8| &f%temps%'
 
+# Colonne de lumière au-dessus de chaque zone ouverte. Elle rougit quand un joueur tient la zone.
+faisceau:
+  actif: true
+  # Bloc de la colonne quand la zone est libre, puis quand elle est tenue
+  bloc-libre: white_stained_glass
+  bloc-tenu: red_stained_glass
+  # Épaisseur et hauteur, en blocs
+  largeur: 0.3
+  hauteur: 60
+  # Hauteur du pied de la colonne au-dessus du centre de la zone : au-dessus des têtes, elle ne gêne pas le combat
+  depart: 1.5
+  # Distance horizontale à laquelle un joueur la voit
+  distance: 160
+
 # Les annonces d'une zone (début, capture, victoire…) : textes dans messages.yml, un texte vide n'envoie rien.
 # Les annonces envoyées à tout le serveur avant et au début d'un départ sont dans planning.yml et messages.yml.
 annonces:

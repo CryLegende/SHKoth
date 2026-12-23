@@ -23,8 +23,12 @@ Prévu pour : **Opale** (pas encore installé).
 - Une zone est un pavé de blocs entiers dans un monde. Une partie dure le nombre de secondes de la zone (`duree-max`).
 - Le **capteur** est le premier joueur valide trouvé dans la zone : en ligne, vivant, en survie ou en aventure, hors vanish. Il le reste tant qu'il est dans la zone. Chaque seconde il gagne 1 point ; les autres joueurs présents ne marquent rien, il faut le sortir. Le capteur brille et un hologramme au-dessus de la zone montre son nom et le temps restant.
 - À la fin du temps, ou dès qu'un joueur atteint `points-victoire`, le **meilleur score parmi les joueurs en ligne** remporte la zone. Un joueur déconnecté mieux classé est nommé puis sauté. À égalité, celui qui a atteint le score le premier gagne. Aucun score : « temps écoulé », rien n'est donné.
-- Le gagnant reçoit les commandes de la console de la zone (`%player%`, lignes `TOP:n:` pour le n-ième du classement), une victoire est écrite en base, et chaque participant connecté lit une ligne de record personnel.
+- Le gagnant reçoit les commandes de la console de la zone (`%player%`, lignes `TOP:n:` pour le n-ième du classement) et une victoire est écrite en base. Après le tableau, chaque participant connecté lit une seule ligne de record personnel, sur son meilleur score.
 - Les annonces d'une zone vont aux joueurs de son monde (ou à tout le serveur, ou dans un rayon : `annonces.portee`).
+
+Une **colonne de lumière** monte de chaque zone ouverte, blanche, puis rouge quand un joueur la tient (`faisceau` de `config.yml`). Elle n'existe pas dans le monde : elle est envoyée par paquets aux joueurs proches (deux paquets à la découverte, un à chaque changement de couleur). Les clients Bedrock ne la voient pas (Geyser n'affiche pas les blocs affichés).
+
+Quand la **dernière zone ouverte se ferme**, un seul tableau (`tableau` de `messages.yml`) annonce les vainqueurs à tout le serveur. Une zone qui finit avant les autres n'annonce rien dans le chat : son gagnant reçoit tout de suite ses récompenses, et son nom paraît dans le tableau.
 
 ## Planning
 

@@ -29,6 +29,7 @@ final class Parties {
     enum Depart { OK, DEJA, INCOMPLETE, MONDE_ABSENT }
 
     private final SHKoth plugin;
+    private final Bilan bilan;
     private final Map<String, Partie> actives = new ConcurrentHashMap<>();
     private BukkitTask minuteur;
     private int periode = 20;
@@ -36,6 +37,16 @@ final class Parties {
 
     Parties(SHKoth plugin) {
         this.plugin = plugin;
+        this.bilan = new Bilan(plugin);
+    }
+
+    Bilan bilan() {
+        return bilan;
+    }
+
+    /** Le jeu d'un joueur a oublié ce qu'on lui montrait : les colonnes lui seront renvoyées. */
+    void oublier(UUID joueur) {
+        actives.values().forEach(p -> p.oublier(joueur));
     }
 
     private static String cle(String id) {
@@ -128,6 +139,7 @@ final class Parties {
                 minuteur = null;
             }
             proches = Map.of();
+            bilan.publier();
         }
     }
 

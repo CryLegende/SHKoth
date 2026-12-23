@@ -39,6 +39,7 @@ public final class SHKoth extends JavaPlugin {
     private Victoires victoires;
     private ExpansionKoth expansion;
     private NamespacedKey cleRecord;
+    private Pont pont;
 
     @Override
     public void onEnable() {
@@ -50,6 +51,12 @@ public final class SHKoth extends JavaPlugin {
         reglages = Reglages.lire(config, getLogger());
         messages = new Messages(lire("messages.yml"));
         YamlConfiguration fichierPlanning = lire("planning.yml", CONTENUS_PLANNING);
+
+        try {
+            pont = Pont.creer();
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            getLogger().warning("Colonnes de lumière indisponibles sur ce serveur : " + e);
+        }
 
         diffusion = new Diffusion(this);
         zones = new Zones(this);
@@ -245,6 +252,11 @@ public final class SHKoth extends JavaPlugin {
 
     Victoires victoires() {
         return victoires;
+    }
+
+    /** Null sur un serveur dont les noms ont changé : pas de colonne de lumière. */
+    Pont pont() {
+        return pont;
     }
 
     NamespacedKey cleRecord() {
