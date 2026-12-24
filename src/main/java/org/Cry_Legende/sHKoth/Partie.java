@@ -188,13 +188,18 @@ final class Partie {
 
     /** Un joueur de la zone qui ne peut pas capturer (créatif, spectateur, vanish) le lit dans sa barre d'action. */
     private void refuser(Player p) {
-        if (p.isDead()) {
-            return;
-        }
-        String cle = vanish(p) ? "capture-refusee-vanish" : !modeOk(p) ? "capture-refusee-mode" : null;
+        String cle = p.isDead() ? null : cleRefus(p.getGameMode(), vanish(p));
         if (cle != null && !plugin.messages().vide(cle)) {
             p.sendActionBar(plugin.messages().get(cle));
         }
+    }
+
+    /** Le message d'un refus, null s'il n'y a rien à dire : un spectateur regarde, ou vient de mourir et attend de réapparaître. */
+    static String cleRefus(GameMode mode, boolean vanish) {
+        if (mode == GameMode.SPECTATOR) {
+            return null;
+        }
+        return vanish ? "capture-refusee-vanish" : mode == GameMode.CREATIVE ? "capture-refusee-mode" : null;
     }
 
     // ------------------------------------------------------------------ surbrillance
@@ -367,6 +372,9 @@ final class Partie {
         }
 
         Player gagnant = null;
+        for (Scores.Entree absent : fin.sautes()) {
+            plugin.getLogger().info("KoTH " + zone.id() + " : " + absent.nom() + " (" + absent.points() + " points) était devant, mais déconnecté à la fin.");
+        }
         if (fin.gagnant() == null) {
             plugin.getLogger().info("KoTH " + zone.id() + " terminé sans vainqueur.");
         } else {

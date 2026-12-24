@@ -14,7 +14,7 @@ import java.util.function.Predicate;
  * <p>
  * Classement : le plus de points d'abord ; à égalité, celui qui a marqué son dernier point le premier (il a atteint ce
  * score avant l'autre). Gagnant : le meilleur du classement parmi les joueurs en ligne, les déconnectés qui le
- * devançaient sont rendus à part pour que l'annonce puisse les nommer.
+ * devançaient sont rendus à part, pour la console.
  */
 public final class Scores {
 
