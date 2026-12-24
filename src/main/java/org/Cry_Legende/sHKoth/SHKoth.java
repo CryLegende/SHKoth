@@ -139,7 +139,7 @@ public final class SHKoth extends JavaPlugin {
         try {
             return FichierConfig.charger(this, nom, contenus);
         } catch (IOException | InvalidConfigurationException e) {
-            getLogger().severe(nom + " illisible, valeurs du jar utilisées : " + e.getMessage());
+            getLogger().severe(nom + " illisible (" + cause(e) + "), valeurs du jar utilisées.");
             YamlConfiguration jar = lireJar(nom);
             YamlConfiguration vide = new YamlConfiguration();
             vide.setDefaults(jar);
@@ -204,21 +204,19 @@ public final class SHKoth extends JavaPlugin {
         try {
             return FichierConfig.charger(this, nom, contenus);
         } catch (IOException | InvalidConfigurationException e) {
-            echecRechargement(expediteur, nom, String.valueOf(e.getMessage()));
+            echecRechargement(expediteur, nom, cause(e));
             return null;
         }
     }
 
     private void echecRechargement(CommandSender expediteur, String fichier, String erreur) {
         getLogger().severe("Rechargement annulé, " + fichier + " est invalide : " + erreur);
-        String texte = erreur.strip();
-        if (texte.startsWith(fichier + " : ")) {
-            texte = texte.substring(fichier.length() + 3);
-        }
-        int fin = texte.indexOf('\n');
-        texte = fin < 0 ? texte : texte.substring(0, fin).strip();
-        messages.envoyer(expediteur, "admin.recharge-refuse", "%fichier%", fichier,
-                "%erreur%", texte.length() > 160 ? texte.substring(0, 160) + "..." : texte);
+        messages.envoyer(expediteur, "admin.recharge-refuse", "%fichier%", fichier, "%erreur%", erreur);
+    }
+
+    /** Ce qui ne va pas dans un fichier, sans répéter son nom : « ligne 12 : un guillemet ouvert et jamais refermé ». */
+    static String cause(Exception e) {
+        return e.getCause() instanceof InvalidConfigurationException c ? c.getMessage() : String.valueOf(e.getMessage());
     }
 
     // ------------------------------------------------------------------ accès

@@ -1,5 +1,6 @@
 package org.Cry_Legende.sHKoth;
 
+import org.Cry_Legende.socle.FichierConfig;
 import org.bukkit.Location;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
@@ -74,9 +75,9 @@ final class Zones {
                 continue;
             }
             try {
-                lues.put(cle(id), lire(id, fichier, reglages));
+                lues.put(cle(id), lire(id, reglages));
             } catch (IOException | InvalidConfigurationException e) {
-                String cause = premiereLigne(e.getMessage());
+                String cause = SHKoth.cause(e);
                 if (erreur == null) {
                     fichierFaux = "zones/" + nom;
                     erreur = cause;
@@ -88,9 +89,8 @@ final class Zones {
         return new Lecture(lues, fichierFaux, erreur);
     }
 
-    private Zone lire(String id, Path fichier, Reglages reglages) throws IOException, InvalidConfigurationException {
-        YamlConfiguration yaml = new YamlConfiguration();
-        yaml.loadFromString(Files.readString(fichier, StandardCharsets.UTF_8));
+    private Zone lire(String id, Reglages reglages) throws IOException, InvalidConfigurationException {
+        YamlConfiguration yaml = FichierConfig.charger(plugin, "zones/" + id + ".yml");
         for (String coin : List.of("coin1", "coin2")) {
             String texte = yaml.getString(coin, "");
             if (!texte.isBlank() && Coin.lire(texte) == null) {
@@ -99,16 +99,6 @@ final class Zones {
             }
         }
         return Zone.lire(id, yaml, reglages.zonesDefauts);
-    }
-
-    private static String premiereLigne(String texte) {
-        if (texte == null) {
-            return "illisible";
-        }
-        String t = texte.strip();
-        int fin = t.indexOf('\n');
-        t = fin < 0 ? t : t.substring(0, fin).strip();
-        return t.length() > 160 ? t.substring(0, 160) + "..." : t;
     }
 
     void remplacer(Map<String, Zone> lues) {
@@ -185,13 +175,13 @@ final class Zones {
 
     private Zone relire(String id, Reglages reglages) throws IOException {
         try {
-            Zone zone = lire(id, dossier().resolve(id + ".yml"), reglages);
+            Zone zone = lire(id, reglages);
             Map<String, Zone> toutes = new TreeMap<>(parId);
             toutes.put(cle(id), zone);
             remplacer(toutes);
             return zone;
         } catch (InvalidConfigurationException e) {
-            throw new IOException(premiereLigne(e.getMessage()), e);
+            throw new IOException(SHKoth.cause(e), e);
         }
     }
 
