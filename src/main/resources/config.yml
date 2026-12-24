@@ -18,7 +18,7 @@
 #   reprise.csv   Facultatif : victoires déjà gagnées à reprendre une seule fois (voir « Données »).
 #
 # Qui peut capturer : un joueur en ligne, vivant, en survie ou en aventure, qui n'est pas en vanish (métadonnée
-# « vanished » de PremiumVanish, SuperVanish ou Essentials). Le capteur qui sort de la zone, meurt, se déconnecte,
+# « vanished »). Le capteur qui sort de la zone, meurt, se déconnecte,
 # passe en créatif, en spectateur ou en vanish perd la capture ; le premier joueur valide de la zone la reprend.
 #
 # Fin de partie : à la fin du temps, ou dès qu'un joueur atteint points-victoire (fichier de la zone). Le gagnant est
