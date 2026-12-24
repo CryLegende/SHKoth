@@ -71,7 +71,7 @@ final class Partie {
 
     // ------------------------------------------------------------------ règles
 
-    /** Peut capturer : en ligne, vivant, en survie ou en aventure, pas en vanish (métadonnée « vanished » de PremiumVanish). */
+    /** Peut capturer : en ligne, vivant, en survie ou en aventure, pas en vanish (métadonnée « vanished »). */
     static boolean eligible(Player p) {
         return p.isOnline() && !p.isDead() && modeOk(p) && !vanish(p);
     }
