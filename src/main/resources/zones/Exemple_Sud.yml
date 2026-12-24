@@ -23,7 +23,7 @@ actif: true
 
 # Commandes de la console données à la fin d'une partie gagnée, sans « / ». Une ligne sans TOP: est pour le gagnant ;
 # TOP:2:commande est pour le deuxième du classement (en ligne), TOP:3:commande pour le troisième, etc.
-# Variables : %player% (ou %joueur%) = pseudo, %zone% = nom du fichier, -1 = ses points, %rang% = son rang.
+# Variables : %player% (ou %joueur%) = pseudo, %zone% = nom du fichier, %points% = ses points, %rang% = son rang.
 recompenses:
   - say %player% remporte la zone %zone% !
 

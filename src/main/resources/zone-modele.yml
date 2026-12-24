@@ -1,22 +1,22 @@
-# Zone %id% : un pavé de blocs entiers du monde « monde », entre coin1 et coin2 (bornes comprises).
-# Les coins se posent avec /shkoth pos1 %id% et /shkoth pos2 %id% (sur le bloc où vous êtes).
+# Zone <id> : un pavé de blocs entiers du monde « monde », entre coin1 et coin2 (bornes comprises).
+# Les coins se posent avec /shkoth pos1 <id> et /shkoth pos2 <id> (sur le bloc où vous êtes).
 # Relu par /shkoth reload. Une partie en cours garde la zone telle qu'elle était à son départ.
 
 # Nom affiché dans les annonces, l'hologramme et les placeholders (codes couleur &).
-nom: '&e%id%'
+nom: '&e<id>'
 
-monde: %monde%
+monde: <monde>
 coin1: ''
 coin2: ''
 
 # Secondes de jeu.
-duree-max: %duree%
+duree-max: <duree>
 
 # Points qui arrêtent la partie tout de suite, dès qu'un joueur les atteint (-1 : pas de limite).
-points-victoire: %points%
+points-victoire: <points>
 
 # Joueurs connectés nécessaires au départ planifié (0 : aucun minimum). Un lancement à la main l'ignore.
-minimum-joueurs: %minimum%
+minimum-joueurs: <minimum>
 
 # Faux : la zone n'est jamais lancée par le planning (le lancement à la main reste possible).
 actif: true

@@ -1,6 +1,7 @@
 package org.Cry_Legende.sHKoth;
 
 import org.bukkit.Location;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -24,7 +25,7 @@ final class Zones {
     private static final Pattern ID = Pattern.compile("[A-Za-z0-9_-]{1,48}");
     private static final String MODELE = "zone-modele.yml";
 
-    /** Les zones lues, ou le fichier qui n'a pas pu l'être. */
+    /** Les zones lues ; « fichier » et « erreur » : le premier fichier illisible, null si tous se lisent. */
     record Lecture(Map<String, Zone> zones, String fichier, String erreur) {
         boolean ok() {
             return erreur == null;
@@ -50,7 +51,7 @@ final class Zones {
         return id.toLowerCase(Locale.ROOT);
     }
 
-    /** Lit tout le dossier ; la première erreur de YAML arrête la lecture et nomme le fichier. */
+    /** Lit tout le dossier. Un fichier illisible est nommé, les autres zones sont lues quand même. */
     Lecture lire(Reglages reglages) {
         Map<String, Zone> lues = new TreeMap<>();
         Path dossier = dossier();
@@ -63,6 +64,8 @@ final class Zones {
         } catch (IOException e) {
             return new Lecture(lues, "zones", e.getMessage());
         }
+        String fichierFaux = null;
+        String erreur = null;
         for (Path fichier : fichiers) {
             String nom = fichier.getFileName().toString();
             String id = nom.substring(0, nom.length() - 4);
@@ -71,15 +74,31 @@ final class Zones {
                 continue;
             }
             try {
-                YamlConfiguration yaml = new YamlConfiguration();
-                yaml.loadFromString(Files.readString(fichier, StandardCharsets.UTF_8));
-                Zone zone = Zone.lire(id, yaml, reglages.zonesDefauts);
-                lues.put(cle(id), zone);
+                lues.put(cle(id), lire(id, fichier, reglages));
             } catch (IOException | InvalidConfigurationException e) {
-                return new Lecture(lues, "zones/" + nom, premiereLigne(e.getMessage()));
+                String cause = premiereLigne(e.getMessage());
+                if (erreur == null) {
+                    fichierFaux = "zones/" + nom;
+                    erreur = cause;
+                } else {
+                    plugin.getLogger().severe("zones/" + nom + " illisible aussi (" + cause + ").");
+                }
             }
         }
-        return new Lecture(lues, null, null);
+        return new Lecture(lues, fichierFaux, erreur);
+    }
+
+    private Zone lire(String id, Path fichier, Reglages reglages) throws IOException, InvalidConfigurationException {
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.loadFromString(Files.readString(fichier, StandardCharsets.UTF_8));
+        for (String coin : List.of("coin1", "coin2")) {
+            String texte = yaml.getString(coin, "");
+            if (!texte.isBlank() && Coin.lire(texte) == null) {
+                plugin.getLogger().warning("zones/" + id + ".yml, " + coin + " : « " + texte
+                        + " » illisible (x, y, z attendus), la zone ne peut pas être lancée.");
+            }
+        }
+        return Zone.lire(id, yaml, reglages.zonesDefauts);
     }
 
     private static String premiereLigne(String texte) {
@@ -124,15 +143,19 @@ final class Zones {
             }
             modele = new String(in.readAllBytes(), StandardCharsets.UTF_8);
         }
-        String texte = modele
-                .replace("%id%", id)
-                .replace("%monde%", monde)
-                .replace("%duree%", String.valueOf(reglages.zonesDefauts.getInt("duree-max", 600)))
-                .replace("%points%", String.valueOf(reglages.zonesDefauts.getInt("points-victoire", -1)))
-                .replace("%minimum%", String.valueOf(reglages.zonesDefauts.getInt("minimum-joueurs", 0)));
         Files.createDirectories(dossier());
-        Files.writeString(dossier().resolve(id + ".yml"), texte, StandardCharsets.UTF_8);
+        Files.writeString(dossier().resolve(id + ".yml"), remplir(modele, id, monde, reglages.zonesDefauts), StandardCharsets.UTF_8);
         return relire(id, reglages);
+    }
+
+    /** Le modèle du jar avec ses « <…> » remplis ; les %variables% de ses commentaires et de ses commandes restent telles quelles. */
+    static String remplir(String modele, String id, String monde, ConfigurationSection defauts) {
+        return modele
+                .replace("<id>", id)
+                .replace("<monde>", monde)
+                .replace("<duree>", String.valueOf(defauts.getInt("duree-max", 600)))
+                .replace("<points>", String.valueOf(defauts.getInt("points-victoire", -1)))
+                .replace("<minimum>", String.valueOf(defauts.getInt("minimum-joueurs", 0)));
     }
 
     boolean supprimer(String id) throws IOException {
@@ -162,9 +185,7 @@ final class Zones {
 
     private Zone relire(String id, Reglages reglages) throws IOException {
         try {
-            YamlConfiguration yaml = new YamlConfiguration();
-            yaml.loadFromString(Files.readString(dossier().resolve(id + ".yml"), StandardCharsets.UTF_8));
-            Zone zone = Zone.lire(id, yaml, reglages.zonesDefauts);
+            Zone zone = lire(id, dossier().resolve(id + ".yml"), reglages);
             Map<String, Zone> toutes = new TreeMap<>(parId);
             toutes.put(cle(id), zone);
             remplacer(toutes);

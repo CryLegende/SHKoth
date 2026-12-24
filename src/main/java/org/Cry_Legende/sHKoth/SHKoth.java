@@ -72,7 +72,7 @@ public final class SHKoth extends JavaPlugin {
         }
         Zones.Lecture lecture = zones.lire(reglages);
         if (!lecture.ok()) {
-            getLogger().severe(lecture.fichier() + " illisible (" + lecture.erreur() + ") : les zones lues avant lui sont utilisées.");
+            getLogger().severe(lecture.fichier() + " illisible (" + lecture.erreur() + ") : cette zone manque, les autres sont utilisées.");
         }
         zones.remplacer(lecture.zones());
 
