@@ -1,5 +1,6 @@
 package org.Cry_Legende.sHKoth;
 
+import org.Cry_Legende.socle.FichierConfig;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.command.CommandSender;
