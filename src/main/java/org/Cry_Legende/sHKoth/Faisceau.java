@@ -10,17 +10,17 @@ import org.bukkit.util.Transformation;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * La colonne de lumière d'une zone ouverte : un bloc affiché, étiré en hauteur, montré par paquets aux joueurs du monde.
  * Elle n'existe pas dans le monde. Un joueur reçoit deux paquets quand il la découvre, un seul quand elle change de
- * couleur, rien sinon. Fil principal seulement.
+ * couleur, rien sinon. Fil principal, sauf {@link #oublier}.
  */
 final class Faisceau {
 
@@ -29,8 +29,8 @@ final class Faisceau {
     private final double x, y, z;
     private final double portee;
     private final Object ajout, libre, tenu, retrait;
-    /** Les joueurs à qui la colonne est montrée. */
-    private final Map<UUID, Player> voient = new HashMap<>();
+    /** Les joueurs à qui la colonne est montrée ; un joueur en est retiré depuis le fil de son monde ({@link #oublier}). */
+    private final Map<UUID, Player> voient = new ConcurrentHashMap<>();
     private boolean rouge;
 
     Faisceau(Pont pont, World monde, double x, double y, double z, Reglages r) {
