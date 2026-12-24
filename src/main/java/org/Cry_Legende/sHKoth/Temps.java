@@ -18,18 +18,7 @@ public final class Temps {
         /** 10m, 2h, 45s : la plus grande unité seule */
         COURT,
         /** 10m 00s, 1h 02m 05s, 45s */
-        TEXTE;
-
-        public static Format lire(String nom) {
-            if (nom != null) {
-                for (Format f : values()) {
-                    if (f.name().equalsIgnoreCase(nom.strip())) {
-                        return f;
-                    }
-                }
-            }
-            return null;
-        }
+        TEXTE
     }
 
     private Temps() {

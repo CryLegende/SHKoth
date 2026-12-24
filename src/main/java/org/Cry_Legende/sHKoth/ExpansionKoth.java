@@ -1,6 +1,7 @@
 package org.Cry_Legende.sHKoth;
 
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
+import org.Cry_Legende.socle.Couleurs;
 import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.NotNull;
 
@@ -103,7 +104,7 @@ final class ExpansionKoth extends PlaceholderExpansion {
         Partie.Vue vue = proche.partie().vue();
         switch (cle) {
             case "zone":
-                return Messages.enParagraphes(proche.partie().zone.nom());
+                return Couleurs.codes(proche.partie().zone.nom());
             case "capteur":
                 return vue.capteur() == null ? aucun : vue.capteur();
             case "temps":
@@ -168,7 +169,7 @@ final class ExpansionKoth extends PlaceholderExpansion {
     private String zonesActives() {
         List<String> noms = new ArrayList<>();
         for (Partie p : plugin.parties().toutes()) {
-            noms.add(Messages.enParagraphes(p.zone.nom()));
+            noms.add(Couleurs.codes(p.zone.nom()));
         }
         return noms.isEmpty() ? plugin.messages().brut("placeholders.aucun") : String.join("§7, ", noms);
     }

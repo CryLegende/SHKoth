@@ -2,7 +2,6 @@ package org.Cry_Legende.sHKoth;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -53,7 +52,6 @@ public record Recompense(int rang, String commande) {
                 .replace("%joueur%", joueur)
                 .replace("%zone%", zone)
                 .replace("%points%", String.valueOf(points))
-                .replace("%rang%", String.valueOf(rangJoueur))
-                .replace("%PLAYER%", joueur.toUpperCase(Locale.ROOT));
+                .replace("%rang%", String.valueOf(rangJoueur));
     }
 }

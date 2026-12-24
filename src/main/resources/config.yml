@@ -6,9 +6,9 @@
 # une partie, le premier joueur valide dans la zone en devient le capteur et gagne 1 point par seconde tant qu'il la
 # tient. Les autres joueurs présents ne marquent rien : il faut le sortir. À la fin du temps, le meilleur score parmi
 # les joueurs en ligne remporte la zone : annonce, récompenses (commandes de la console), victoire en base de données
-# et ligne de record personnel. Le capteur brille (surbrillance) et un hologramme au-dessus de la zone indique le
-# capteur et le temps restant. Le plugin ne dessine pas de tableau latéral : les placeholders ci-dessous servent à
-# celui de TAB (ou autre).
+# et ligne de record personnel. Le capteur brille (surbrillance), un hologramme au-dessus de la zone indique le capteur et
+# le temps restant, et une colonne de lumière montre de loin chaque zone ouverte. Le plugin ne dessine pas de tableau
+# latéral : les placeholders ci-dessous servent à celui de SHTab (ou autre).
 #
 # Fichiers du dossier du plugin :
 #   config.yml    Ce fichier : réglages généraux.
@@ -22,9 +22,9 @@
 # passe en créatif, en spectateur ou en vanish perd la capture ; le premier joueur valide de la zone la reprend.
 #
 # Fin de partie : à la fin du temps, ou dès qu'un joueur atteint points-victoire (fichier de la zone). Le gagnant est
-# le meilleur score parmi les joueurs EN LIGNE ; un joueur déconnecté mieux classé est nommé (message
-# gagnant-hors-ligne) puis sauté. À égalité de points, celui qui a atteint le score le premier gagne. Aucun score :
-# « temps écoulé », rien n'est donné.
+# le meilleur score parmi les joueurs EN LIGNE ; un joueur déconnecté mieux classé est passé, la console écrit son nom et
+# ses points. À égalité de points, celui qui a atteint le score le premier gagne. Aucun score : la zone est « sans
+# vainqueur » dans le tableau de fin, rien n'est donné. Un arrêt du serveur en pleine partie l'annule sans rien donner.
 #
 # Commandes :
 #   /koth                          Prochaine partie (jour, heure, compte à rebours), parties en cours (zone, capteur,
@@ -89,7 +89,7 @@
 #     top_<n>_victoires          Son nombre de victoires.
 #   Le classement des victoires est recalculé hors du fil principal toutes les classement.rafraichissement-secondes.
 #
-# Tableau latéral : le plugin n'en dessine pas. Dans le tableau de TAB, une condition %shkoth_proche%=oui affiche le
+# Tableau latéral : le plugin n'en dessine pas. Dans celui de SHTab, une condition %shkoth_proche%=oui affiche le
 # tableau du KoTH aux joueurs proches de la zone, avec zone, temps, capteur, score et partie_top_<n>.
 #
 # Données : la table MariaDB (base-de-donnees.table) garde une ligne par zone remportée : uuid, zone, horodatage en
@@ -146,7 +146,7 @@ hologramme:
     y: 1.05
     z: 0
   # Couleur de fond, AARRGGBB en hexadécimal (00000000 : transparent).
-  fond: 00000000
+  fond: '00000000'
   ombre: true
   # Visible à travers les blocs.
   traverse-les-blocs: false

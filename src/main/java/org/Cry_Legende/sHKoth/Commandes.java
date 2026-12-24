@@ -11,11 +11,11 @@ import org.bukkit.entity.Player;
 import java.io.IOException;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * {@code /koth} (information pour les joueurs) et {@code /shkoth} (administration). Chaque sous-commande d'administration a sa
@@ -30,8 +30,11 @@ final class Commandes implements TabExecutor {
     private static final List<String> AVEC_ZONE = List.of("start", "stop", "tp", "pos1", "pos2", "delete");
 
     private final SHKoth plugin;
-    // Suppression en attente de confirmation : expéditeur, puis zone et fin de validité
-    private final Map<String, Object[]> suppressions = new HashMap<>();
+    /** Suppression à confirmer en retapant la commande avant « fin ». */
+    private record Attente(String zone, long fin) {
+    }
+
+    private final Map<String, Attente> suppressions = new ConcurrentHashMap<>();
 
     Commandes(SHKoth plugin) {
         this.plugin = plugin;
@@ -250,10 +253,10 @@ final class Commandes implements TabExecutor {
         }
         String qui = expediteur.getName();
         long maintenant = System.currentTimeMillis();
-        Object[] attente = suppressions.get(qui);
-        if (attente == null || !attente[0].equals(zone.id()) || (long) attente[1] < maintenant) {
+        Attente attente = suppressions.get(qui);
+        if (attente == null || !attente.zone().equals(zone.id()) || attente.fin() < maintenant) {
             int secondes = plugin.reglages().confirmationSecondes;
-            suppressions.put(qui, new Object[]{zone.id(), maintenant + secondes * 1000L});
+            suppressions.put(qui, new Attente(zone.id(), maintenant + secondes * 1000L));
             msg(expediteur, "admin.suppression-confirmer", "%zone%", zone.id(), "%secondes%", String.valueOf(secondes));
             return;
         }

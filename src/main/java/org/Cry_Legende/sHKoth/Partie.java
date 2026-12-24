@@ -1,11 +1,11 @@
 package org.Cry_Legende.sHKoth;
 
 import net.kyori.adventure.text.Component;
+import org.Cry_Legende.socle.Couleurs;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.World;
-import org.bukkit.entity.Display;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.metadata.MetadataValue;
@@ -186,7 +186,7 @@ final class Partie {
                 "%temps%", temps(restantSecondes()));
     }
 
-    /** Un joueur de la zone qui ne peut pas capturer (créatif, spectateur, vanish) le lit dans sa barre d'action. */
+    /** Un joueur de la zone qui ne peut pas capturer (créatif, vanish) le lit dans sa barre d'action. */
     private void refuser(Player p) {
         String cle = p.isDead() ? null : cleRefus(p.getGameMode(), vanish(p));
         if (cle != null && !plugin.messages().vide(cle)) {
@@ -284,7 +284,7 @@ final class Partie {
                 .replace("%points%", capteurId == null ? "0" : String.valueOf(scores.points(capteurId)));
         if (!texte.equals(texteHologramme)) {
             texteHologramme = texte;
-            hologramme.text(Messages.composant(texte));
+            hologramme.text(Couleurs.composant(texte));
         }
     }
 

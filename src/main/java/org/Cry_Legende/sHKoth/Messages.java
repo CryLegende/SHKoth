@@ -1,7 +1,7 @@
 package org.Cry_Legende.sHKoth;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import org.Cry_Legende.socle.Couleurs;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.FileConfiguration;
 
@@ -12,10 +12,6 @@ import java.util.List;
  * vide est un silence. {@code %prefix%} est remplacé par la clé {@code prefix} du fichier.
  */
 public final class Messages {
-
-    private static final LegacyComponentSerializer ESPERLUETTE = LegacyComponentSerializer.builder().character('&').hexColors().build();
-    private static final LegacyComponentSerializer PARAGRAPHE = LegacyComponentSerializer.builder().character('§').hexColors()
-            .useUnusualXRepeatedCharacterHexFormat().build();
 
     private volatile FileConfiguration config;
 
@@ -58,7 +54,7 @@ public final class Messages {
     }
 
     public Component get(String cle, String... remplacements) {
-        return composant(texte(cle, remplacements));
+        return Couleurs.composant(texte(cle, remplacements));
     }
 
     /** Envoie le message ; un texte vide ne part pas. */
@@ -66,15 +62,6 @@ public final class Messages {
         if (!vide(cle)) {
             cible.sendMessage(get(cle, remplacements));
         }
-    }
-
-    public static Component composant(String texteAvecCodes) {
-        return ESPERLUETTE.deserialize(texteAvecCodes);
-    }
-
-    /** Le texte avec ses codes &amp; changés en codes § : pour les valeurs rendues aux placeholders. */
-    public static String enParagraphes(String texteAvecCodes) {
-        return PARAGRAPHE.serialize(ESPERLUETTE.deserialize(texteAvecCodes));
     }
 
     public List<String> liste(String cle) {

@@ -108,7 +108,7 @@ final class Reglages {
         r.faisceau = c.getBoolean("faisceau.actif", true);
         r.faisceauLibre = bloc(c.getString("faisceau.bloc-libre"), Material.WHITE_STAINED_GLASS, "faisceau.bloc-libre", log);
         r.faisceauTenu = bloc(c.getString("faisceau.bloc-tenu"), Material.RED_STAINED_GLASS, "faisceau.bloc-tenu", log);
-        r.faisceauLargeur = (float) Math.max(0.05, c.getDouble("faisceau.largeur", 0.3));
+        r.faisceauLargeur = (float) Math.max(0.05, c.getDouble("faisceau.largeur", 1));
         r.faisceauHauteur = (float) Math.max(1, c.getDouble("faisceau.hauteur", 60));
         r.faisceauDepart = c.getDouble("faisceau.depart", 1.5);
         r.faisceauDistance = Math.max(16, c.getDouble("faisceau.distance", 160));

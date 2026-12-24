@@ -1,7 +1,6 @@
 package org.Cry_Legende.sHKoth;
 
 import org.Cry_Legende.socle.NomsJeu;
-import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
@@ -31,9 +30,5 @@ public record Son(Sound sound, float volume, float pitch) {
 
     public void jouer(Player player) {
         player.playSound(player.getLocation(), sound, volume, pitch);
-    }
-
-    public void jouer(Location location) {
-        location.getWorld().playSound(location, sound, volume, pitch);
     }
 }

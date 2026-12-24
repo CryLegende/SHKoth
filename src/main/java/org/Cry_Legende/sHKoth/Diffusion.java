@@ -3,6 +3,7 @@ package org.Cry_Legende.sHKoth;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
+import org.Cry_Legende.socle.Couleurs;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -72,7 +73,7 @@ final class Diffusion {
         if (texteAvecCodes == null || texteAvecCodes.isEmpty()) {
             return;
         }
-        Bukkit.getServer().sendMessage(Messages.composant(texteAvecCodes));
+        Bukkit.getServer().sendMessage(Couleurs.composant(texteAvecCodes));
     }
 
     /**
@@ -83,7 +84,7 @@ final class Diffusion {
         if (texteAvecCodes == null || texteAvecCodes.isEmpty()) {
             return;
         }
-        Component texte = Messages.composant(texteAvecCodes);
+        Component texte = Couleurs.composant(texteAvecCodes);
         String commande = plugin.reglages().commandeClic;
         if (!commande.isEmpty()) {
             texte = cliquable(texte, commande);

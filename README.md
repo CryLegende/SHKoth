@@ -6,7 +6,7 @@
 
 *King of the Hill hebdomadaire : des zones à tenir dans l'arène, un planning, des récompenses, des victoires et un classement.*
 
-<img src="https://img.shields.io/badge/Paper-26.3-f2a900?style=for-the-badge" alt="Paper 26.3"> <img src="https://img.shields.io/badge/Java-25-e76f00?style=for-the-badge" alt="Java 25"> <img src="https://img.shields.io/badge/SkyHand-Opale-3aa655?style=for-the-badge" alt="SkyHand Opale">
+<img src="https://img.shields.io/badge/Paper-26.4-f2a900?style=for-the-badge" alt="Paper 26.4"> <img src="https://img.shields.io/badge/Java-25-e76f00?style=for-the-badge" alt="Java 25"> <img src="https://img.shields.io/badge/SkyHand-Opale-3aa655?style=for-the-badge" alt="SkyHand Opale">
 
 </div>
 
@@ -16,13 +16,13 @@
 
 King of the Hill hebdomadaire : des zones à tenir dans l'arène, un planning, des récompenses, des victoires et un classement.
 
-Prévu pour : **Opale** (pas encore installé).
+Utilisé sur : **Opale**.
 
 ## Une partie
 
 - Une zone est un pavé de blocs entiers dans un monde. Une partie dure le nombre de secondes de la zone (`duree-max`).
 - Le **capteur** est le premier joueur valide trouvé dans la zone : en ligne, vivant, en survie ou en aventure, hors vanish. Il le reste tant qu'il est dans la zone. Chaque seconde il gagne 1 point ; les autres joueurs présents ne marquent rien, il faut le sortir. Le capteur brille et un hologramme au-dessus de la zone montre son nom et le temps restant.
-- À la fin du temps, ou dès qu'un joueur atteint `points-victoire`, le **meilleur score parmi les joueurs en ligne** remporte la zone. Un joueur déconnecté mieux classé est nommé puis sauté. À égalité, celui qui a atteint le score le premier gagne. Aucun score : « temps écoulé », rien n'est donné.
+- À la fin du temps, ou dès qu'un joueur atteint `points-victoire`, le **meilleur score parmi les joueurs en ligne** remporte la zone. Un joueur déconnecté mieux classé est passé : la console écrit son nom et ses points. À égalité, celui qui a atteint le score le premier gagne. Aucun score : la zone est « sans vainqueur » dans le tableau, rien n'est donné. Un arrêt du serveur en pleine partie l'annule.
 - Le gagnant reçoit les commandes de la console de la zone (`%player%`, lignes `TOP:n:` pour le n-ième du classement) et une victoire est écrite en base. Après le tableau, chaque participant connecté lit une seule ligne de record personnel, sur son meilleur score.
 - Les annonces d'une zone vont aux joueurs de son monde (ou à tout le serveur, ou dans un rayon : `annonces.portee`).
 
@@ -38,7 +38,7 @@ Des **annonces avant le départ** (`annonces-avant`, au sommet du fichier pour t
 
 ## Placeholders
 
-PlaceholderAPI, préfixe `%shkoth_`. Ils lisent des instantanés en mémoire : jamais de requête, utilisables depuis TAB ou SHTops, y compris les victoires d'un joueur hors ligne.
+PlaceholderAPI, préfixe `%shkoth_`. Ils lisent des instantanés en mémoire : jamais de requête, utilisables depuis SHTab ou SHTops, y compris les victoires d'un joueur hors ligne.
 
 | Placeholder | Valeur |
 |---|---|
@@ -51,7 +51,7 @@ PlaceholderAPI, préfixe `%shkoth_`. Ils lisent des instantanés en mémoire : j
 | `victoires`, `victoires_mois`, `victoires_semaine` | Victoires du joueur. |
 | `top_<n>_nom`, `top_<n>_victoires` | Le n-ième (1 à 10) du classement des victoires, recalculé hors du fil principal toutes les 180 s. |
 
-Le plugin ne dessine pas de tableau latéral : dans TAB, une condition `%shkoth_proche%=oui` affiche le tableau du KoTH aux joueurs proches.
+Le plugin ne dessine pas de tableau latéral : dans SHTab, une condition `%shkoth_proche%=oui` affiche le tableau du KoTH aux joueurs proches.
 
 ## Données
 

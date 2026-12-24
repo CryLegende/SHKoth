@@ -87,7 +87,6 @@ class ScoresTest {
     void personneEnLigneOuAucunScore() {
         Scores s = new Scores();
         assertNull(s.resoudre(id -> true).gagnant());
-        assertTrue(s.vide());
         s.ajouter(A, "Alice", 3, 1);
         Scores.Fin fin = s.resoudre(id -> false);
         assertNull(fin.gagnant());

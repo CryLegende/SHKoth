@@ -1,6 +1,7 @@
 package org.Cry_Legende.sHKoth;
 
 import org.Cry_Legende.socle.FichierConfig;
+import org.Cry_Legende.socle.Socle;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.command.CommandSender;
@@ -8,10 +9,8 @@ import org.bukkit.command.PluginCommand;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
-import org.bukkit.permissions.Permission;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.IOException;
@@ -44,7 +43,7 @@ public final class SHKoth extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        declarerPermissions();
+        Socle.demarrer(this);
         cleRecord = new NamespacedKey(this, "record");
 
         // Les options nouvelles du jar sont ajoutées aux fichiers du serveur ; un fichier illisible n'est pas touché
@@ -131,16 +130,6 @@ public final class SHKoth extends JavaPlugin {
         }
         if (victoires != null) {
             victoires.fermer();
-        }
-    }
-
-    /** Une permission déclarée dans plugin.yml mais absente (premier chargement à chaud) est ajoutée ici. */
-    private void declarerPermissions() {
-        PluginManager pm = getServer().getPluginManager();
-        for (Permission p : getPluginMeta().getPermissions()) {
-            if (pm.getPermission(p.getName()) == null) {
-                pm.addPermission(p);
-            }
         }
     }
 

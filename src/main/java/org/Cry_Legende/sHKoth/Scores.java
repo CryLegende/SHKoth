@@ -76,10 +76,6 @@ public final class Scores {
         return l == null ? 0 : l.points;
     }
 
-    public synchronized boolean vide() {
-        return lignes.isEmpty();
-    }
-
     /** Le classement complet, du meilleur au moins bon. */
     public synchronized List<Entree> classement() {
         List<Ligne> tri = new ArrayList<>(lignes.values());

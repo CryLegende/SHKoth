@@ -1,6 +1,6 @@
 package org.Cry_Legende.sHKoth;
 
-import net.kyori.adventure.text.Component;
+import org.Cry_Legende.socle.Couleurs;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
@@ -49,7 +49,7 @@ final class Bilan {
         Messages m = plugin.messages();
         List<String> texte = composer(lignes, m);
         if (!texte.isEmpty()) {
-            Bukkit.getServer().sendMessage(Messages.composant(String.join("\n", texte)));
+            Bukkit.getServer().sendMessage(Couleurs.composant(String.join("\n", texte)));
         }
         if (lignes.stream().anyMatch(l -> l.gagnant() != null)) {
             plugin.diffusion().son(derniere, plugin.reglages().sonVictoire);
