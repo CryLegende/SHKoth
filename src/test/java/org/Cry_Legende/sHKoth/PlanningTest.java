@@ -30,6 +30,15 @@ class PlanningTest {
         assertTrue(p.remarques.isEmpty());
     }
 
+    /** Le serveur revient à 20:00:30 un dimanche : le départ de 20:00 est encore dans la minute de retard permise. */
+    @Test
+    void unDepartTombePendantLeDemarrageEstRetrouve() throws Exception {
+        Planning.Palier p = lire("paliers:\n  dimanche:\n    horaires:\n      - '0 20 * * 0'\n    zones:\n      - Temple\n").paliers.getFirst();
+        ZonedDateTime vingtHeures = ZonedDateTime.of(2026, 12, 27, 20, 0, 0, 0, PARIS);
+        assertEquals(vingtHeures, p.prochain(vingtHeures.plusSeconds(30).minusSeconds(60)));
+        assertEquals(vingtHeures.plusWeeks(1), p.prochain(vingtHeures.plusSeconds(90).minusSeconds(60)));
+    }
+
     @Test
     void unPalierQuiNePartiraJamaisEstDit() throws Exception {
         Planning p = lire("paliers:\n  vide:\n    actif: true\n  coupe:\n    actif: false\n");

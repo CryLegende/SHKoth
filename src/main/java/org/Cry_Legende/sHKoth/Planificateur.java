@@ -48,7 +48,8 @@ final class Planificateur {
 
     void demarrer(Planning lu) {
         planning = lu;
-        recalculer();
+        // Un départ tombé pendant le démarrage du serveur part encore : verifier() refuse ceux qui ont trop de retard
+        recalculer(maintenant().minusSeconds(plugin.reglages().retardMaxSecondes));
         int ticks = plugin.reglages().planningVerificationTicks;
         tache = Bukkit.getScheduler().runTaskTimer(plugin, this::verifier, ticks, ticks);
     }
@@ -67,7 +68,7 @@ final class Planificateur {
         arreter();
         planning = lu;
         inconnues.clear();
-        recalculer();
+        recalculer(maintenant());
         int ticks = plugin.reglages().planningVerificationTicks;
         tache = Bukkit.getScheduler().runTaskTimer(plugin, this::verifier, ticks, ticks);
     }
@@ -80,14 +81,14 @@ final class Planificateur {
         return ZonedDateTime.now(plugin.reglages().fuseau);
     }
 
-    private void recalculer() {
+    /** Le premier départ de chaque palier après cet instant. */
+    private void recalculer(ZonedDateTime apres) {
         prochains.clear();
-        ZonedDateTime maintenant = maintenant();
         for (Planning.Palier p : planning.paliers) {
             if (!p.actif()) {
                 continue;
             }
-            ZonedDateTime t = p.prochain(maintenant);
+            ZonedDateTime t = p.prochain(apres);
             if (t != null) {
                 prochains.put(p.id(), t);
             }
