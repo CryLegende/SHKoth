@@ -83,6 +83,7 @@ public final class SHKoth extends JavaPlugin {
             getLogger().severe("planning.yml : " + e.getMessage() + ". Aucun départ planifié.");
             planning = Planning.VIDE;
         }
+        dire(planning);
 
         Base base = null;
         try {
@@ -201,7 +202,13 @@ public final class SHKoth extends JavaPlugin {
         zones.remplacer(lecture.zones());
         planificateur.recharger(planning);
         victoires.relire();
+        dire(planning);
         return true;
+    }
+
+    /** Ce qui, dans planning.yml, ne fera jamais rien partir. */
+    private void dire(Planning planning) {
+        planning.remarques.forEach(r -> getLogger().warning("planning.yml, " + r));
     }
 
     private YamlConfiguration lireOuRefuser(CommandSender expediteur, String nom, String... contenus) {

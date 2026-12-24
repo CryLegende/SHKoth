@@ -33,19 +33,23 @@ final class Planning {
         }
     }
 
-    static final Planning VIDE = new Planning(List.of(), List.of());
+    static final Planning VIDE = new Planning(List.of(), List.of(), List.of());
 
     final List<Palier> paliers;
     final List<Annonce> annonces;
+    /** Paliers actifs qui ne lanceront jamais rien, en phrases pour la console. */
+    final List<String> remarques;
 
-    private Planning(List<Palier> paliers, List<Annonce> annonces) {
+    private Planning(List<Palier> paliers, List<Annonce> annonces, List<String> remarques) {
         this.paliers = paliers;
         this.annonces = annonces;
+        this.remarques = remarques;
     }
 
     /** @throws IllegalArgumentException si un horaire ou une annonce est illisible (le message dit où) */
     static Planning lire(ConfigurationSection c) {
         List<Palier> paliers = new ArrayList<>();
+        List<String> remarques = new ArrayList<>();
         ConfigurationSection section = c.getConfigurationSection("paliers");
         if (section != null) {
             for (String id : section.getKeys(false)) {
@@ -54,18 +58,31 @@ final class Planning {
                     throw new IllegalArgumentException("paliers." + id + " : une section est attendue");
                 }
                 List<Cron> horaires = new ArrayList<>();
-                for (String h : p.getStringList("horaires")) {
+                for (String h : lignes(p, "horaires")) {
                     try {
                         horaires.add(Cron.lire(h));
                     } catch (IllegalArgumentException e) {
                         throw new IllegalArgumentException("paliers." + id + ".horaires : " + e.getMessage());
                     }
                 }
-                paliers.add(new Palier(id, p.getBoolean("actif", true), List.copyOf(horaires), p.getBoolean("aleatoire", false),
-                        List.copyOf(p.getStringList("zones")), annonces(p.getMapList("annonces-avant"), "paliers." + id + ".annonces-avant")));
+                boolean actif = p.getBoolean("actif", true);
+                List<String> zones = lignes(p, "zones");
+                if (actif && horaires.isEmpty()) {
+                    remarques.add("paliers." + id + " : aucun horaire, ce palier ne partira jamais.");
+                }
+                if (actif && zones.isEmpty()) {
+                    remarques.add("paliers." + id + " : aucune zone, ce palier ne lancera rien.");
+                }
+                paliers.add(new Palier(id, actif, List.copyOf(horaires), p.getBoolean("aleatoire", false),
+                        List.copyOf(zones), annonces(p.getMapList("annonces-avant"), "paliers." + id + ".annonces-avant")));
             }
         }
-        return new Planning(List.copyOf(paliers), annonces(c.getMapList("annonces-avant"), "annonces-avant"));
+        return new Planning(List.copyOf(paliers), annonces(c.getMapList("annonces-avant"), "annonces-avant"), List.copyOf(remarques));
+    }
+
+    /** Une liste, ou un texte seul écrit sans tiret : il vaut une liste d'une ligne. */
+    private static List<String> lignes(ConfigurationSection c, String cle) {
+        return c.isString(cle) ? List.of(c.getString(cle, "")) : c.getStringList(cle);
     }
 
     private static List<Annonce> annonces(List<Map<?, ?>> liste, String chemin) {

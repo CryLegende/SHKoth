@@ -62,6 +62,8 @@ final class Planificateur {
 
     /** Planning et zones relus : les prochains départs sont recalculés, ce qui a déjà été annoncé n'est pas annoncé deux fois. */
     void recharger(Planning lu) {
+        // Un départ dû à cette seconde part maintenant : recalculé, il serait repoussé à la fois suivante
+        verifier();
         arreter();
         planning = lu;
         inconnues.clear();
