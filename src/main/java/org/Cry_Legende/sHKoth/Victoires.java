@@ -1,7 +1,6 @@
 package org.Cry_Legende.sHKoth;
 
 import org.bukkit.Bukkit;
-import org.bukkit.OfflinePlayer;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.io.IOException;
@@ -68,7 +67,6 @@ final class Victoires {
     void demarrer(Base ouverte) {
         executer(() -> {
             base = ouverte;
-            initialiser();
             rafraichir();
         });
         long periode = Math.max(10, plugin.reglages().classementSecondes) * 20L;
@@ -133,10 +131,6 @@ final class Victoires {
             dire("Base de données injoignable : " + e.getMessage() + ". Les victoires restent en mémoire et seront écrites dès que la base répond.");
             return false;
         }
-    }
-
-    private void initialiser() {
-        preparer();
     }
 
     private void dire(String texte) {
@@ -225,9 +219,13 @@ final class Victoires {
         if (connu != null) {
             return connu;
         }
-        OfflinePlayer joueur = Bukkit.getOfflinePlayer(id);
-        String nom = joueur.getName();
-        return nom == null ? plugin.messages().brut("placeholders.inconnu") : nom;
+        // Lu dans le fichier du joueur, une fois : sa prochaine connexion donnera son pseudo du moment
+        String nom = Bukkit.getOfflinePlayer(id).getName();
+        if (nom == null) {
+            return plugin.messages().brut("placeholders.inconnu");
+        }
+        noms.put(id, nom);
+        return nom;
     }
 
     // ------------------------------------------------------------------ appelé de partout
@@ -270,6 +268,7 @@ final class Victoires {
             if (preparer()) {
                 try {
                     effacees = base.supprimer(id);
+                    enAttente.removeIf(v -> v.uuid().equals(id));
                     parJoueur.remove(id);
                     recalculerClassement();
                 } catch (java.sql.SQLException e) {
