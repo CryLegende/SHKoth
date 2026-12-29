@@ -1,6 +1,7 @@
 package org.Cry_Legende.sHKoth;
 
 import org.Cry_Legende.socle.FichierConfig;
+import org.Cry_Legende.socle.Rideau;
 import org.Cry_Legende.socle.Socle;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
@@ -44,6 +45,8 @@ public final class SHKoth extends JavaPlugin {
     @Override
     public void onEnable() {
         Socle.demarrer(this);
+        // ce que montre le plugin n'est plus dessiné derrière un mur
+        Rideau.tirer(this);
         cleRecord = new NamespacedKey(this, "record");
 
         // Les options nouvelles du jar sont ajoutées aux fichiers du serveur ; un fichier illisible n'est pas touché
