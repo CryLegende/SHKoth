@@ -57,7 +57,7 @@ Le plugin ne dessine pas de tableau latéral : dans SHTab, une condition `%shkot
 
 Une table MariaDB (`shkoth_victoires` : joueur, zone, horodatage) garde une ligne par zone remportée. Elle se crée toute seule. Si la base ne répond pas, les victoires restent en mémoire et sont écrites dès qu'elle répond. Un fichier `reprise.csv` (une victoire par ligne, `uuid;horodatage_en_millisecondes`) placé dans le dossier du plugin est importé une seule fois quand la table est vide, puis renommé en `reprise.csv.importe`. Le record personnel est gardé dans les données du joueur (`shkoth:record`).
 
-Un évènement `SHKothFinEvent` (zone, raison, gagnant ou null, points de chaque joueur) est lancé à la fin de chaque partie.
+Deux évènements : `SHKothCaptureEvent` (zone, joueur qui la tient ou null) au départ, à chaque prise et à chaque perte ; `SHKothFinEvent` (zone, raison, gagnant ou null, points de chaque joueur) à la fin de chaque partie.
 
 ## Dépendances
 

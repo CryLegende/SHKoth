@@ -102,6 +102,7 @@ final class Partie {
         majVue();
         plugin.diffusion().zone(zone, "debut", "%zone%", zone.nom(), "%temps%", temps(zone.dureeMax()));
         plugin.diffusion().son(zone, plugin.reglages().sonDebut);
+        Bukkit.getPluginManager().callEvent(new SHKothCaptureEvent(zone, null));
     }
 
     // ------------------------------------------------------------------ chaque intervalle
@@ -173,6 +174,7 @@ final class Partie {
         if (son != null) {
             son.jouer(p);
         }
+        Bukkit.getPluginManager().callEvent(new SHKothCaptureEvent(zone, p));
     }
 
     private void perdre(Player ancien) {
@@ -184,6 +186,7 @@ final class Partie {
         }
         plugin.diffusion().zone(zone, "capture-perdue", "%zone%", zone.nom(), "%joueur%", nom == null ? "" : nom,
                 "%temps%", temps(restantSecondes()));
+        Bukkit.getPluginManager().callEvent(new SHKothCaptureEvent(zone, null));
     }
 
     /** Un joueur de la zone qui ne peut pas capturer (créatif, vanish) le lit dans sa barre d'action. */
